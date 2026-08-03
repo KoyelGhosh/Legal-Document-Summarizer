@@ -1,0 +1,19 @@
+# Ignore virtual environments
+ml_env/
+venv/
+__pycache__/
+
+# Secrets 
+.env
+.env.*
+
+# Ignore local databases and documents
+data/
+uploads/
+*.pdf
+*.docx
+
+# Ignore downloaded ML models
+*.onnx
+*.pt
+*.bin
