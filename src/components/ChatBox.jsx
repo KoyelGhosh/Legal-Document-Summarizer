@@ -4,50 +4,70 @@ function ChatBox() {
     const [messages, setMessages] = useState([
         {
             sender: "ai",
-            text: "Hello! I can help you understand your document. Ask me anything."
-        },
-        {
-            sender: "user",
-            text: "What is the main purpose of this agreement?"
-        },
-        {
-            sender: "ai",
-            text: "This agreement defines the terms and conditions between the parties."
+            text: "Hello! I can help you understand your uploaded document. Ask me anything about it."
         }
     ]);
 
     const [input, setInput] = useState("");
     const [isTyping, setIsTyping] = useState(false);
 
-    const handleSend = () => {
+    const handleSend = async () => {
         if (input.trim() === "") return;
 
+        const docId = localStorage.getItem("current_doc_id");
+        if (!docId) {
+            alert("No document found! Please upload a document first.");
+            return;
+        }
+
+        const userQuestion = input.trim();
         const userMessage = {
             sender: "user",
-            text: input
+            text: userQuestion
         };
 
         setMessages((prevMessages) => [...prevMessages, userMessage]);
         setInput("");
-
-        // Simulated AI reply
         setIsTyping(true);
 
-        setTimeout(() => {
-            setIsTyping(false);
+        try {
+            const response = await fetch(`http://127.0.0.1:8000/chat?doc_id=${docId}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    question: userQuestion
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || "Failed to get AI response");
+            }
+
+            const data = await response.json();
 
             const aiMessage = {
                 sender: "ai",
-                text: "I have analyzed your document. This is a sample AI response."
+                text: data.answer
             };
 
             setMessages((prevMessages) => [...prevMessages, aiMessage]);
-        }, 1000);
+        } catch (error) {
+            console.error("Chat API error:", error);
+            const errorMessage = {
+                sender: "ai",
+                text: `⚠️ Error: ${error.message}`
+            };
+            setMessages((prevMessages) => [...prevMessages, errorMessage]);
+        } finally {
+            setIsTyping(false);
+        }
     };
 
     return (
-    <section className=" py-24">
-       
+        <section className="py-24">
             <div className="max-w-7xl mx-auto">
                 <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
 
@@ -67,7 +87,7 @@ function ChatBox() {
                                         : "bg-gray-100 text-gray-700 p-4 rounded-xl max-w-[80%]"
                                 }
                             >
-                                <p>{message.text}</p>
+                                <p className="whitespace-pre-wrap">{message.text}</p>
                             </div>
                         ))}
 
@@ -86,20 +106,22 @@ function ChatBox() {
                             type="text"
                             placeholder="Ask something about your document..."
                             value={input}
+                            disabled={isTyping}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={(e) => {
-                                if (e.key === "Enter") {
+                                if (e.key === "Enter" && !isTyping) {
                                     handleSend();
                                 }
                             }}
-                            className="flex-1 border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="flex-1 border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
                         />
 
                         <button
                             onClick={handleSend}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl transition duration-300"
+                            disabled={isTyping}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl transition duration-300 disabled:bg-gray-400"
                         >
-                            Send
+                            {isTyping ? "Sending..." : "Send"}
                         </button>
 
                     </div>
