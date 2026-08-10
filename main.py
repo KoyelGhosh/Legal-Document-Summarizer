@@ -26,7 +26,7 @@ from ml_model.pipeline import process_uploaded_file, generate_chat_response
 # Load environment variables from .env
 load_dotenv(override=True)
 
-app = FastAPI(title="ClauseBusters AI Legal Summarizer")
+app = FastAPI(title="AI Legal Summarizer")
 
 MONGODB_URL = os.getenv("MONGODB_URL")
 mongo_client = AsyncIOMotorClient(MONGODB_URL)
