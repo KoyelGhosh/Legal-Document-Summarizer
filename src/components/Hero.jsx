@@ -1,32 +1,35 @@
 function Hero() {
   return (
-    <section className="bg-gradient-to-d from-indigo-50 via-blue-50 to-indigo-50 py-24">
+    <section className="bg-gradient-to-b from-[#F7F5FA] via-[#EEEAF4] to-[#DED8EA] py-20">
 
       <div className="max-w-6xl mx-auto px-6 text-center">
 
-        <p className="text-blue-600 font-semibold mb-4">
+        <p className="text-[#5C4B80] font-medium mb-5 tracking-wide uppercase text-sm">
           AI Powered Legal Assistant
         </p>
 
-        <h1 className="text-6xl font-extrabold text-gray-900 leading-tight">
+        <h1 className="text-5xl md:text-6xl font-extrabold text-[#30283F] leading-tight">
           Understand Legal Documents
           <br />
-          <span className="text-blue-600">in Seconds</span>
+
+          <span className="text-[#8670B3]">
+            in Seconds
+          </span>
         </h1>
 
-        <p className="mt-8 text-lg text-gray-600 max-w-3xl mx-auto">
+        <p className="mt-8 text-base md:text-lg text-[#5C4B80] max-w-3xl mx-auto leading-relaxed">
           Upload PDFs, DOCX files or Images and let AI summarize,
           explain difficult legal language, highlight important clauses,
           and answer your questions instantly.
         </p>
 
-        <div className="mt-10 flex justify-center gap-5">
+        <div className="mt-10 flex justify-center gap-4">
 
-          <button className="bg-blue-600 text-white px-8 py-4 rounded-xl hover:bg-blue-700 transition">
+          <button className="bg-[#8670B3] text-white px-7 py-4 rounded-xl hover:bg-[#705D99] transition font-semibold">
             Upload Document
           </button>
 
-          <button className="border border-blue-600 text-blue-600 px-8 py-4 rounded-xl hover:bg-blue-600 hover:text-white transition">
+          <button className="border-2 border-[#A99DC1] text-[#5C4B80] px-7 py-4 rounded-xl hover:border-[#8670B3] hover:bg-[#EEEAF4] transition font-medium">
             Learn More
           </button>
 

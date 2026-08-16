@@ -1,113 +1,161 @@
 import { useState } from "react";
 
 function ChatBox() {
-    const [messages, setMessages] = useState([
-        {
-            sender: "ai",
-            text: "Hello! I can help you understand your document. Ask me anything."
-        },
-        {
-            sender: "user",
-            text: "What is the main purpose of this agreement?"
-        },
-        {
-            sender: "ai",
-            text: "This agreement defines the terms and conditions between the parties."
-        }
-    ]);
+  const [messages, setMessages] = useState([
+    {
+      sender: "ai",
+      text: "Hello! I can help you understand your uploaded document. Ask me anything about it.",
+    },
+  ]);
 
-    const [input, setInput] = useState("");
-    const [isTyping, setIsTyping] = useState(false);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
 
-    const handleSend = () => {
-        if (input.trim() === "") return;
+  const handleSend = async () => {
+    if (input.trim() === "") return;
 
-        const userMessage = {
-            sender: "user",
-            text: input
-        };
+    const docId = localStorage.getItem("current_doc_id");
 
-        setMessages((prevMessages) => [...prevMessages, userMessage]);
-        setInput("");
+    if (!docId) {
+      alert("No document found! Please upload a document first.");
+      return;
+    }
 
-        // Simulated AI reply
-        setIsTyping(true);
+    const userQuestion = input.trim();
 
-        setTimeout(() => {
-            setIsTyping(false);
-
-            const aiMessage = {
-                sender: "ai",
-                text: "I have analyzed your document. This is a sample AI response."
-            };
-
-            setMessages((prevMessages) => [...prevMessages, aiMessage]);
-        }, 1000);
+    const userMessage = {
+      sender: "user",
+      text: userQuestion,
     };
 
-    return (
-    <section className=" py-24">
-       
-            <div className="max-w-7xl mx-auto">
-                <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      userMessage,
+    ]);
 
-                    <h2 className="text-3xl font-bold text-gray-800 mb-6">
-                        💬 Chat With Document
-                    </h2>
+    setInput("");
+    setIsTyping(true);
 
-                    {/* Chat Area */}
-                    <div className="h-[450px] overflow-y-auto space-y-4 mb-6 pr-2">
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/chat?doc_id=${docId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            question: userQuestion,
+          }),
+        }
+      );
 
-                        {messages.map((message, index) => (
-                            <div
-                                key={index}
-                                className={
-                                    message.sender === "user"
-                                        ? "bg-blue-600 text-white p-4 rounded-xl max-w-[80%] ml-auto"
-                                        : "bg-gray-100 text-gray-700 p-4 rounded-xl max-w-[80%]"
-                                }
-                            >
-                                <p>{message.text}</p>
-                            </div>
-                        ))}
+      if (!response.ok) {
+        const errorData = await response.json();
 
-                        {isTyping && (
-                            <div className="bg-gray-100 text-gray-700 p-4 rounded-xl max-w-[80%]">
-                                <p>🤖 AI is thinking...</p>
-                            </div>
-                        )}
+        throw new Error(
+          errorData.detail || "Failed to get AI response"
+        );
+      }
 
-                    </div>
+      const data = await response.json();
 
-                    {/* Input Area */}
-                    <div className="flex flex-col sm:flex-row gap-3">
+      const aiMessage = {
+        sender: "ai",
+        text: data.answer,
+      };
 
-                        <input
-                            type="text"
-                            placeholder="Ask something about your document..."
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    handleSend();
-                                }
-                            }}
-                            className="flex-1 border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        aiMessage,
+      ]);
+    } catch (error) {
+      console.error("Chat API error:", error);
 
-                        <button
-                            onClick={handleSend}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl transition duration-300"
-                        >
-                            Send
-                        </button>
+      const errorMessage = {
+        sender: "ai",
+        text: `⚠️ Error: ${error.message}`,
+      };
 
-                    </div>
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        errorMessage,
+      ]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
 
-                </div>
-            </div>
-        </section>
-    );
+  return (
+    <section className="bg-[#F7F5FA] py-12 px-6">
+
+      <div className="max-w-7xl mx-auto">
+
+        <div className="bg-white rounded-2xl shadow-md border border-[#DED8EA] p-8">
+
+          <h2 className="text-3xl font-bold text-[#30283F] mb-6">
+            💬 Chat With Document
+          </h2>
+
+          {/* Chat Area */}
+          <div className="h-[450px] overflow-y-auto space-y-4 mb-6 pr-2">
+
+            {messages.map((message, index) => (
+              <div
+                key={index}
+                className={
+                  message.sender === "user"
+                    ? "bg-[#705D99] text-white p-4 rounded-xl max-w-[80%] ml-auto"
+                    : "bg-[#EEEAF4] text-[#5C4B80] p-4 rounded-xl max-w-[80%]"
+                }
+              >
+                <p className="whitespace-pre-wrap">
+                  {message.text}
+                </p>
+              </div>
+            ))}
+
+            {isTyping && (
+              <div className="bg-[#EEEAF4] text-[#5C4B80] p-4 rounded-xl max-w-[80%]">
+                <p>🤖 AI is thinking...</p>
+              </div>
+            )}
+
+          </div>
+
+          {/* Input */}
+          <div className="flex flex-col sm:flex-row gap-3">
+
+            <input
+              type="text"
+              placeholder="Ask something about your document..."
+              value={input}
+              disabled={isTyping}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !isTyping) {
+                  handleSend();
+                }
+              }}
+              className="flex-1 border border-[#A99DC1] rounded-xl px-4 py-3 text-[#30283F] placeholder-[#705D99]/60 focus:outline-none focus:ring-2 focus:ring-[#705D99] disabled:bg-[#EEEAF4]"
+            />
+
+            <button
+              onClick={handleSend}
+              disabled={isTyping}
+              className="bg-[#705D99] hover:bg-[#5C4B80] text-white px-8 py-3 rounded-xl transition duration-300 disabled:bg-[#A99DC1]"
+            >
+              {isTyping ? "Sending..." : "Send"}
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+  );
 }
 
 export default ChatBox;

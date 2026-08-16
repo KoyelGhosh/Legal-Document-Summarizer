@@ -1,6 +1,6 @@
 function Footer() {
   return (
-    <footer className="text-center py-10 text-gray-500">
+    <footer className="bg-[#30283F] text-[#DED8EA] text-center py-8 text-sm">
       © 2026 AI Legal Summarizer. All Rights Reserved.
     </footer>
   );

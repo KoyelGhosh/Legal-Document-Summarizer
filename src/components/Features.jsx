@@ -1,39 +1,55 @@
 function Features() {
   return (
+    <section className="bg-[#F7F5FA] py-16">
 
-    <section className="bg-gradient-to-r from-indigo-30 via-blue-30 to-indigo-30 py-24">
-
-      <h2 className="text-4xl font-bold text-center">
+      <h2 className="text-3xl font-bold text-center text-[#30283F]">
         Features
       </h2>
 
-      <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto mt-12">
+      <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-10 px-6">
 
-        <div className="shadow-lg rounded-xl p-8">
-          📄
-          <h3 className="text-xl font-semibold mt-4">
+        {/* AI Summary */}
+        <div className="bg-[#8670B3] rounded-xl p-7 hover:shadow-lg hover:-translate-y-1 transition">
+
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#DED8EA] text-xl">
+            📄
+          </span>
+
+          <h3 className="text-lg font-semibold mt-4 text-white">
             AI Summary
           </h3>
+
         </div>
 
-        <div className="shadow-lg rounded-xl p-8">
-          💬
-          <h3 className="text-xl font-semibold mt-4">
-            Chat with Document
+        {/* Chat */}
+        <div className="bg-[#8670B3] rounded-xl p-7 hover:shadow-lg hover:-translate-y-1 transition">
+
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#DED8EA] text-xl">
+            💬
+          </span>
+
+          <h3 className="text-lg font-semibold mt-4 text-white">
+            Chat With Document
           </h3>
+
         </div>
 
-        <div className="shadow-lg rounded-xl p-8">
-          ⚖️
-          <h3 className="text-xl font-semibold mt-4">
+        {/* Clauses */}
+        <div className="bg-[#8670B3] rounded-xl p-7 hover:shadow-lg hover:-translate-y-1 transition">
+
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#DED8EA] text-xl">
+            ⚖️
+          </span>
+
+          <h3 className="text-lg font-semibold mt-4 text-white">
             Highlight Clauses
           </h3>
+
         </div>
 
       </div>
 
     </section>
-
   );
 }
 

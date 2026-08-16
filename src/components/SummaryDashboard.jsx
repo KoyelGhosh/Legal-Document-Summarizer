@@ -1,99 +1,195 @@
+import { useState, useEffect } from "react";
 import DownloadButton from "./DownloadButton";
 
 function SummaryDashboard() {
+  const [summary, setSummary] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [docId, setDocId] = useState(null);
 
-    const summary = `
-Agreement Duration: 12 months
+  useEffect(() => {
+    const storedDocId = localStorage.getItem("current_doc_id");
 
-Payment Terms:
-Payment must be made within 30 days.
+    if (!storedDocId) {
+      setLoading(false);
+      setDocId(null);
+      return;
+    }
 
-Confidentiality:
-Information must not be shared with third parties.
+    setDocId(storedDocId);
 
-Termination:
-Either party may terminate the agreement with 30 days' notice.
-`;
+    let pollTimer = null;
 
-    return (
-        <section className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-6xl mx-auto">
+    const fetchSummary = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-                <div className="text-center mb-14">
+        const response = await fetch(
+          `http://127.0.0.1:8000/summary?doc_id=${storedDocId}`
+        );
 
-                    <span className="inline-block bg-blue-100 text-blue-700 text-sm font-semibold px-4 py-2 rounded-full mb-4">
-                        🤖 AI Legal Analysis
-                    </span>
+        const data = await response.json();
 
-                    <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
-                        AI Summary Dashboard
-                    </h1>
+        if (!response.ok) {
+          if (
+            data.detail &&
+            data.detail.includes("still being processed")
+          ) {
+            pollTimer = setTimeout(fetchSummary, 3000);
+            return;
+          }
 
-                    <p className="mt-4 text-gray-500 text-lg max-w-2xl mx-auto">
-                        Instantly review AI-generated summaries, key insights, statistics,
-                        and important legal clauses from your uploaded document.
-                    </p>
+          throw new Error(
+            data.detail || "Failed to fetch summary."
+          );
+        }
 
-                </div>
+        setSummary(
+          data.summary || "No summary content returned."
+        );
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+        setLoading(false);
+      } catch (err) {
+        console.error("Summary fetch error:", err);
+        setError(err.message);
+        setLoading(false);
+      }
+    };
 
-                    {/* Summary Card */}
-                    <div className="bg-white-50 border border-gray-200 border-t-4 border-blue-500 rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                        <h3 className="text-xl sm:text-2xl font-semibold mb-4">
-                            📝 AI Summary
-                        </h3>
+    fetchSummary();
 
-                        <p className="text-gray-700 whitespace-pre-line leading-7 text-sm sm:text-base flex-grow">
-                            {summary}
-                        </p>
+    return () => {
+      if (pollTimer) clearTimeout(pollTimer);
+    };
+  }, []);
 
-                        <div className="mt-6 pt-6 flex justify-center">
-                            <DownloadButton summary={summary} />
-                        </div>
-                    </div>
+  const handleReset = () => {
+    localStorage.removeItem("current_doc_id");
+    setDocId(null);
+    setSummary("");
+    setError(null);
+    setLoading(false);
+  };
 
-                    {/* Statistics Card */}
-                    <div className="bg-white-50 border border-gray-200 border-t-4 border-blue-500 rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                        <h3 className="text-xl sm:text-2xl font-semibold mb-4">
-                            📊 Statistics
-                        </h3>
+  return (
+    <section className="bg-[#F7F5FA] py-12 px-6">
 
-                        <p><strong>Pages:</strong> 12</p>
-                        <p><strong>Words:</strong> 2450</p>
-                        <p><strong>Risk Level:</strong> Medium</p>
-                    </div>
+      <div className="max-w-6xl mx-auto">
 
-                    {/* Key Points Card */}
-                    <div className="bg-white-50 border border-gray-200 border-t-4 border-blue-500 rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                        <h3 className="text-xl sm:text-2xl font-semibold mb-4">
-                            📌 Key Points
-                        </h3>
+        {/* Header */}
+        <div className="text-center mb-8">
 
-                        <ul className="list-disc pl-5 space-y-2">
-                            <li>Agreement duration is 12 months.</li>
-                            <li>Notice period is 30 days.</li>
-                            <li>Confidentiality clause is included.</li>
-                        </ul>
-                    </div>
+          <span className="inline-block bg-[#EEEAF4] text-[#705D99] text-sm font-semibold px-4 py-2 rounded-full mb-4">
+            🤖 AI Legal Analysis
+          </span>
 
-                    {/* Important Clauses Card */}
-                    <div className="bg-gray-50 border border-gray-200 border-t-4 border-blue-500 rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                        <h3 className="text-xl sm:text-2xl font-semibold mb-4">
-                            ⚠️ Important Clauses
-                        </h3>
+          <h1 className="text-4xl md:text-5xl font-bold text-[#30283F]">
+            AI Summary Dashboard
+          </h1>
 
-                        <ul className="space-y-2">
-                            <li>🟢 Payment Terms</li>
-                            <li>🟡 Confidentiality</li>
-                            <li>🔴 Termination</li>
-                        </ul>
-                    </div>
+          <p className="mt-4 text-[#5C4B80] text-lg max-w-2xl mx-auto">
+            Instantly review AI-generated summaries, key insights,
+            and important legal clauses.
+          </p>
 
-                </div>
+          {docId && (
+            <div className="mt-4">
+              <button
+                onClick={handleReset}
+                className="bg-[#EEEAF4] hover:bg-[#DED8EA] text-[#5C4B80] border border-[#A99DC1] text-sm font-medium px-4 py-2 rounded-lg transition"
+              >
+                🗑️ Clear Current Document
+              </button>
             </div>
-        </section>
-    );
+          )}
+
+        </div>
+
+        {/* No document */}
+        {!docId ? (
+          <div className="bg-white border-2 border-dashed border-[#A99DC1] rounded-2xl p-12 text-center shadow-sm max-w-2xl mx-auto">
+
+            <div className="text-5xl mb-4">
+              📄
+            </div>
+
+            <h3 className="text-2xl font-bold text-[#30283F] mb-2">
+              No Document Uploaded
+            </h3>
+
+            <p className="text-[#5C4B80]">
+              Upload a legal agreement to generate an AI summary.
+            </p>
+
+          </div>
+
+        ) : loading ? (
+
+          <div className="bg-white border border-[#DED8EA] rounded-2xl p-12 text-center shadow-sm max-w-2xl mx-auto">
+
+            <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-[#705D99] border-t-transparent mb-4" />
+
+            <p className="text-lg text-[#5C4B80] font-medium">
+              Extracting text & generating AI summary...
+            </p>
+
+            <p className="text-xs text-[#705D99]/70 mt-2">
+              OCR for image processing may take a few seconds.
+            </p>
+
+          </div>
+
+        ) : error ? (
+
+          <div className="bg-[#EEEAF4] border border-[#A99DC1] text-[#5C4B80] rounded-2xl p-8 text-center max-w-2xl mx-auto">
+
+            <p className="font-semibold text-lg mb-2">
+              ⚠️ Summary Generation Issue
+            </p>
+
+            <p className="text-sm mb-6">
+              {error}
+            </p>
+
+            <button
+              onClick={handleReset}
+              className="bg-[#705D99] text-white font-medium px-5 py-2.5 rounded-xl hover:bg-[#5C4B80] transition"
+            >
+              Reset & Upload New File
+            </button>
+
+          </div>
+
+        ) : (
+
+          <div className="bg-white border border-[#DED8EA] border-t-4 border-t-[#705D99] rounded-2xl p-6 md:p-8 shadow-sm">
+
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-[#DED8EA] pb-4">
+
+              <h3 className="text-xl sm:text-2xl font-semibold text-[#30283F]">
+                📝 AI Summary
+              </h3>
+
+              <DownloadButton
+                summary={summary}
+                docId={docId}
+              />
+
+            </div>
+
+            <div className="text-[#5C4B80] whitespace-pre-wrap leading-relaxed text-sm sm:text-base">
+              {summary}
+            </div>
+
+          </div>
+
+        )}
+
+      </div>
+
+    </section>
+  );
 }
 
 export default SummaryDashboard;

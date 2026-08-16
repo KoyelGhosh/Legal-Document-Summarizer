@@ -1,15 +1,14 @@
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
-import UploadBox from "../components/UploadBox";
-import Footer from "../components/Footer";
 import Features from "../components/Features";
+import UploadBox from "../components/UploadBox";
 import SummaryDashboard from "../components/SummaryDashboard";
 import ChatBox from "../components/ChatBox";
+import Footer from "../components/Footer";
 
 function Home() {
   return (
-    // <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#F7F5FA]">
       <Navbar />
       <Hero />
       <Features />
@@ -18,7 +17,6 @@ function Home() {
       <ChatBox />
       <Footer />
     </div>
-
   );
 }
 
