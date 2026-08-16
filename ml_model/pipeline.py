@@ -1,3 +1,8 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import fitz  # PyMuPDF for PDFs
 import pytesseract # For Images
 from PIL import Image
@@ -5,7 +10,8 @@ from google import genai
 
 # Initialize the new Gemini Client
 # (Best practice is to use os.environ.get("GEMINI_API_KEY") in production)
-client = genai.Client(api_key="YOUR_GEMINI_API_KEY_HERE")  # Replace with your actual API key
+ 
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY")) # Replace with your actual API key
 
 def process_uploaded_file(file_path, file_type):
     """

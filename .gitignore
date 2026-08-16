@@ -1,5 +1,8 @@
 node_modules/
 dist/
-.env__pycache__/ 
-uploads/ 
-.env 
+__pycache__/
+uploads/
+.env
+venv/
+*.code-workspace
+*.pyc
